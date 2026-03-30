@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Taklif yuborish - {{ tender.title }}{% endblock %}
+{% block page_title %}Taklif yuborish{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'tenders:detail' tender.pk %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Orqaga
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8">
+
+        <!-- Tender ma'lumotlari -->
+        <div class="card mb-3">
+            <div class="card-body" style="padding:16px 20px;">
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Tender</div>
+                <div style="font-weight:700; font-size:1rem; margin-bottom:12px;">{{ tender.title }}</div>
+                <div class="row g-3">
+                    <div class="col-sm-4">
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Turi</div>
+                        <div style="font-weight:500; font-size:0.875rem;">{{ tender.get_project_type_display }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Byudjet</div>
+                        <div style="font-weight:600; color:var(--success); font-size:0.875rem;">
+                            {{ tender.estimated_budget|floatformat:0 }} so'm
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Muddat</div>
+                        <div style="font-weight:500; font-size:0.875rem;">{{ tender.deadline|date:"d.m.Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Taklif formasi -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-file-contract me-2 text-primary"></i>Taklif ma'lumotlari
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="fas fa-money-bill-wave me-1" style="color:var(--primary);"></i>
+                                Taklif narxi (so'm) *
+                            </label>
+                            {{ form.price }}
+                            {% if form.price.errors %}
+                                <div style="font-size:0.8rem; color:#b91c1c; margin-top:4px;">{{ form.price.errors.0 }}</div>
+                            {% endif %}
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+                                Tender byudjeti: {{ tender.estimated_budget|floatformat:0 }} so'm
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="fas fa-clock me-1" style="color:var(--primary);"></i>
+                                Yetkazib berish muddati (kun) *
+                            </label>
+                            {{ form.delivery_period }}
+                            {% if form.delivery_period.errors %}
+                                <div style="font-size:0.8rem; color:#b91c1c; margin-top:4px;">{{ form.delivery_period.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">
+                                <i class="fas fa-comment me-1" style="color:var(--primary);"></i>
+                                Izoh
+                            </label>
+                            {{ form.comment }}
+                            {% if form.comment.errors %}
+                                <div style="font-size:0.8rem; color:#b91c1c; margin-top:4px;">{{ form.comment.errors.0 }}</div>
+                            {% endif %}
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+                                Mahsulot turi, sifati, kafolati haqida ma'lumot bering
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#fef3c7; border-radius:8px; padding:12px 16px; margin:20px 0; font-size:0.875rem; color:#b45309;">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Taklifni yuborganingizdan so'ng uni o'zgartira olmaysiz!
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'tenders:detail' tender.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i> Bekor qilish
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-paper-plane me-1"></i> Taklifni yuborish
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('input, textarea').forEach(el => {
+        if (!el.classList.contains('form-control')) el.classList.add('form-control');
+    });
+</script>
+{% endblock %}

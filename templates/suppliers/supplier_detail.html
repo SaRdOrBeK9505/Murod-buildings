@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ supplier.company_name }} - Murad Buildings{% endblock %}
+{% block page_title %}{{ supplier.company_name }}{% endblock %}
+
+{% block page_actions %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'suppliers:list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Orqaga
+        </a>
+        {% if user.role in 'admin,manager' %}
+            <a href="/admin/suppliers/supplier/{{ supplier.pk }}/change/" class="btn btn-outline-secondary">
+                <i class="fas fa-edit me-1"></i> Tahrirlash
+            </a>
+            {% if not supplier.is_approved %}
+                <a href="#" class="btn btn-success">
+                    <i class="fas fa-check me-1"></i> Tasdiqlash
+                </a>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-xl-8">
+        <!-- Kompaniya ma'lumotlari -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-building me-2 text-primary"></i>Kompaniya ma'lumotlari
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Kompaniya nomi</div>
+                        <div style="font-weight:700; font-size:1rem;">{{ supplier.company_name }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Holati</div>
+                        {% if supplier.is_approved %}
+                            <span class="badge-status status-approved">Tasdiqlangan</span>
+                        {% else %}
+                            <span class="badge-status status-pending">Tasdiqlash kutilmoqda</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Direktor</div>
+                        <div style="font-weight:500;">{{ supplier.director_name }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">STIR</div>
+                        <div style="font-weight:500; font-family:monospace;">{{ supplier.tin }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Telefon</div>
+                        <div>{{ supplier.phone }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Email</div>
+                        <div>{{ supplier.email }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Tajriba</div>
+                        <div>{{ supplier.experience_years }} yil</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Ro'yxatdan o'tgan</div>
+                        <div>{{ supplier.created_at|date:"d.m.Y" }}</div>
+                    </div>
+                    {% if supplier.website %}
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Veb-sayt</div>
+                        <a href="{{ supplier.website }}" target="_blank" style="color:var(--primary);">
+                            {{ supplier.website }}
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if supplier.specialization %}
+                <div style="border-top:1px solid var(--border); padding-top:16px;">
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">Mutaxassislik</div>
+                    <div style="font-size:0.875rem; line-height:1.7;">{{ supplier.specialization|linebreaks }}</div>
+                </div>
+                {% endif %}
+
+                <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:16px;">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Yuridik manzil</div>
+                            <div style="font-size:0.875rem;">{{ supplier.legal_address }}</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Haqiqiy manzil</div>
+                            <div style="font-size:0.875rem;">{{ supplier.actual_address }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if supplier.bank_name %}
+                <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:16px;">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Bank nomi</div>
+                            <div style="font-size:0.875rem;">{{ supplier.bank_name }}</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Hisob raqami</div>
+                            <div style="font-size:0.875rem; font-family:monospace;">{{ supplier.bank_account }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Hujjatlar -->
+        {% if documents %}
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-file-alt me-2 text-primary"></i>Hujjatlar
+            </div>
+            <div class="card-body p-0">
+                {% for doc in documents %}
+                <a href="{{ doc.file.url }}" target="_blank"
+                   style="display:flex; align-items:center; gap:12px; padding:14px 20px;
+                          border-bottom:1px solid var(--border); text-decoration:none; color:var(--text-main);">
+                    <i class="fas fa-file-pdf" style="color:#dc2626; font-size:1.25rem;"></i>
+                    <div class="flex-grow-1">
+                        <div style="font-weight:500; font-size:0.875rem;">{{ doc.document_type }}</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">{{ doc.filename }}</div>
+                    </div>
+                    <div style="font-size:0.75rem; color:var(--text-muted);">{{ doc.uploaded_at|date:"d.m.Y" }}</div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- O'ng panel -->
+    <div class="col-xl-4">
+        <!-- Reyting -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-star me-2 text-warning"></i>Reyting
+            </div>
+            <div class="card-body text-center" style="padding:24px;">
+                {% if supplier.rating > 0 %}
+                    <div style="font-size:2.5rem; font-weight:700; color:#d97706; line-height:1;">
+                        {{ supplier.rating }}
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">/ 5.0</div>
+                    <div>
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= supplier.rating %}
+                                <i class="fas fa-star" style="color:#d97706;"></i>
+                            {% else %}
+                                <i class="fas fa-star" style="color:#e2e8f0;"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="color:var(--text-muted);">
+                        <i class="fas fa-star fa-2x mb-2" style="opacity:0.3;"></i>
+                        <div style="font-size:0.875rem;">Hali reyting yo'q</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Statistika -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-chart-bar me-2 text-primary"></i>Statistika
+            </div>
+            <div class="card-body">
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="stat-card stat-blue" style="padding:12px;">
+                            <div class="stat-value" style="font-size:1.5rem;">{{ ratings|length }}</div>
+                            <div class="stat-label">Baholar</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card stat-green" style="padding:12px;">
+                            <div class="stat-value" style="font-size:1.5rem;">{{ documents|length }}</div>
+                            <div class="stat-label">Hujjatlar</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Oxirgi baholar -->
+        {% if ratings %}
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-comments me-2 text-primary"></i>Oxirgi baholar
+            </div>
+            <div class="card-body p-0">
+                {% for rating in ratings %}
+                <div style="padding:14px 16px; border-bottom:1px solid var(--border);">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <div style="font-weight:500; font-size:0.875rem;">
+                            {{ rating.rated_by.get_full_name|default:rating.rated_by.username }}
+                        </div>
+                        <span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:600;">
+                            {{ rating.rating }}/5
+                        </span>
+                    </div>
+                    {% if rating.comment %}
+                    <div style="font-size:0.8rem; color:var(--text-muted);">{{ rating.comment|truncatechars:80 }}</div>
+                    {% endif %}
+                    <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">
+                        {{ rating.created_at|date:"d.m.Y" }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

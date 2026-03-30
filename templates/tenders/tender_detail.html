@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ tender.title }} - Murad Buildings{% endblock %}
+{% block page_title %}{{ tender.title }}{% endblock %}
+
+{% block page_actions %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'tenders:list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Orqaga
+        </a>
+        {% if user.role in 'admin,manager' %}
+            <a href="{% url 'tenders:update' tender.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-edit me-1"></i> Tahrirlash
+            </a>
+            {% if tender.status == 'draft' %}
+                <a href="{% url 'tenders:publish' tender.pk %}" class="btn btn-success">
+                    <i class="fas fa-check me-1"></i> E'lon qilish
+                </a>
+            {% elif tender.status == 'published' %}
+                <a href="{% url 'tenders:close' tender.pk %}" class="btn btn-danger">
+                    <i class="fas fa-times me-1"></i> Yopish
+                </a>
+            {% endif %}
+        {% endif %}
+        {% if user.role == 'supplier' and tender.status == 'published' and not user_bid %}
+            <a href="{% url 'tenders:bid_create' tender.pk %}" class="btn btn-success">
+                <i class="fas fa-plus me-1"></i> Taklif yuborish
+            </a>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Asosiy ma'lumotlar -->
+    <div class="col-xl-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2 text-primary"></i>Tender ma'lumotlari
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Loyiha turi</div>
+                        <div style="font-weight:500;">{{ tender.get_project_type_display }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Holati</div>
+                        <span class="badge-status status-{{ tender.status }}">{{ tender.get_status_display }}</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Taxminiy byudjet</div>
+                        <div style="font-weight:700; color:var(--success); font-size:1.1rem;">
+                            {{ tender.estimated_budget|floatformat:0 }} so'm
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Muddat</div>
+                        <div style="font-weight:500;">{{ tender.deadline|date:"d.m.Y" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Manzil</div>
+                        <div style="font-weight:500;">{{ tender.location }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Yaratuvchi</div>
+                        <div style="font-weight:500;">{{ tender.created_by.get_full_name|default:tender.created_by.username }}</div>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border); padding-top: 16px;">
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">Tavsif</div>
+                    <div style="font-size:0.875rem; line-height:1.7;">{{ tender.description|linebreaks }}</div>
+                </div>
+
+                {% if documents %}
+                <div style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px;">
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">Hujjatlar</div>
+                    {% for doc in documents %}
+                    <a href="{{ doc.file.url }}" target="_blank"
+                       style="display:flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid var(--border);
+                              border-radius:8px; text-decoration:none; color:var(--text-main); margin-bottom:6px; font-size:0.875rem;">
+                        <i class="fas fa-file-pdf text-danger"></i>
+                        {{ doc.filename }}
+                        <span style="margin-left:auto; font-size:0.75rem; color:var(--text-muted);">{{ doc.uploaded_at|date:"d.m.Y" }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Takliflar (Admin/Manager uchun) -->
+        {% if user.role in 'admin,manager,procurement_officer' and bids %}
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="fas fa-file-contract me-2 text-primary"></i>Takliflar</span>
+                <span style="font-size:0.8rem; color:var(--text-muted);">{{ bids|length }} ta</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Yetkazib beruvchi</th>
+                                <th>Narx</th>
+                                <th>Muddat (kun)</th>
+                                <th>Holati</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bid in bids %}
+                            <tr>
+                                <td style="font-weight:500;">{{ bid.supplier.get_full_name|default:bid.supplier.username }}</td>
+                                <td style="font-weight:600; color:var(--primary);">{{ bid.price|floatformat:0 }} so'm</td>
+                                <td>{{ bid.delivery_period }}</td>
+                                <td>
+                                    <span class="badge-status status-{{ bid.status }}">{{ bid.get_status_display }}</span>
+                                </td>
+                                <td>
+                                    {% if bid.status == 'pending' %}
+                                    <div class="d-flex gap-1">
+                                        <a href="{% url 'tenders:bid_approve' bid.pk %}" class="btn btn-sm btn-success">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                        <a href="{% url 'tenders:bid_reject' bid.pk %}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-times"></i>
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% if bid.comment %}
+                            <tr>
+                                <td colspan="5" style="background:#f8fafc; font-size:0.8rem; color:var(--text-muted);">
+                                    <i class="fas fa-comment me-1"></i>{{ bid.comment }}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- O'ng panel -->
+    <div class="col-xl-4">
+        <!-- Mening taklifim (Supplier) -->
+        {% if user.role == 'supplier' and user_bid %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-file-contract me-2 text-primary"></i>Mening taklifim
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Narx</div>
+                    <div style="font-size:1.25rem; font-weight:700; color:var(--primary);">
+                        {{ user_bid.price|floatformat:0 }} so'm
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Yetkazib berish muddati</div>
+                    <div style="font-weight:500;">{{ user_bid.delivery_period }} kun</div>
+                </div>
+                <div class="mb-3">
+                    <div style="font-size:0.75rem; color:var(--text-muted);">Holati</div>
+                    <span class="badge-status status-{{ user_bid.status }}">{{ user_bid.get_status_display }}</span>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">
+                    Yuborilgan: {{ user_bid.created_at|date:"d.m.Y H:i" }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Statistika -->
+        {% if user.role in 'admin,manager,procurement_officer' %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-chart-bar me-2 text-primary"></i>Statistika
+            </div>
+            <div class="card-body">
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="stat-card stat-blue" style="padding:12px;">
+                            <div class="stat-value" style="font-size:1.5rem;">{{ bids|length }}</div>
+                            <div class="stat-label">Jami takliflar</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card stat-yellow" style="padding:12px;">
+                            <div class="stat-value" style="font-size:1.5rem;">
+                                {% with pending=0 %}
+                                    {% for bid in bids %}{% if bid.status == 'pending' %}{{ forloop.counter }}{% endif %}{% endfor %}
+                                {% endwith %}
+                            </div>
+                            <div class="stat-label">Kutilayotgan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Vaqt qolgan -->
+        {% if tender.status == 'published' %}
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-clock me-2 text-warning"></i>Vaqt qolgan
+            </div>
+            <div class="card-body text-center" style="padding: 24px;">
+                <div style="font-size:1.5rem; font-weight:700; color:var(--warning);">
+                    {{ tender.deadline|timeuntil }}
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+                    Tender muddati tugaydi
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

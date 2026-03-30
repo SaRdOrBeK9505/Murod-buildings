@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Bildirishnomalar - Murad Buildings{% endblock %}
+{% block page_title %}Bildirishnomalar{% endblock %}
+
+{% block extra_css %}
+<style>
+.notif-icon { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.notif-icon.type-success, .notif-icon.type-bid_approved { background:#dcfce7; color:#16a34a; }
+.notif-icon.type-error, .notif-icon.type-bid_rejected { background:#fee2e2; color:#dc2626; }
+.notif-icon.type-warning { background:#fef3c7; color:#d97706; }
+.notif-icon.type-info, .notif-icon.type-tender_published, .notif-icon.type-bid_received, .notif-icon.type-default { background:#eff6ff; color:#2563eb; }
+.notif-unread { background:#eff6ff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="fas fa-bell me-2 text-primary"></i>Barcha bildirishnomalar</span>
+                <span style="font-size:0.8rem; color:var(--text-muted);">{{ notifications|length }} ta</span>
+            </div>
+            <div class="card-body p-0">
+                {% if notifications %}
+                    {% for notification in notifications %}
+                    <div class="{% if not notification.is_read %}notif-unread{% endif %}" style="padding:16px 20px; border-bottom:1px solid var(--border);">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="notif-icon type-{{ notification.type|default:'default' }}">
+                                {% if notification.type == 'success' or notification.type == 'bid_approved' %}
+                                    <i class="fas fa-check"></i>
+                                {% elif notification.type == 'error' or notification.type == 'bid_rejected' %}
+                                    <i class="fas fa-times"></i>
+                                {% elif notification.type == 'warning' %}
+                                    <i class="fas fa-exclamation"></i>
+                                {% elif notification.type == 'tender_published' %}
+                                    <i class="fas fa-gavel"></i>
+                                {% elif notification.type == 'bid_received' %}
+                                    <i class="fas fa-file-contract"></i>
+                                {% else %}
+                                    <i class="fas fa-bell"></i>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span style="font-weight:600; font-size:0.875rem;">{{ notification.title }}</span>
+                                    {% if not notification.is_read %}
+                                        <span style="background:#2563eb; color:white; font-size:0.65rem; padding:2px 8px; border-radius:10px; font-weight:600;">YANGI</span>
+                                    {% endif %}
+                                </div>
+                                <p style="font-size:0.875rem; color:var(--text-muted); margin:0 0 6px;">{{ notification.message }}</p>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">
+                                    <i class="fas fa-clock me-1"></i>{{ notification.created_at|date:"d.m.Y H:i" }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state" style="padding:64px 24px;">
+                        <div class="empty-icon"><i class="fas fa-bell-slash"></i></div>
+                        <p>Hali bildirishnomalar yo'q</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

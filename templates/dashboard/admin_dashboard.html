@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Murad Buildings{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'tenders:create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> Yangi tender
+    </a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Stat cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-gavel"></i></div>
+            <div class="stat-value">{{ total_tenders }}</div>
+            <div class="stat-label">Jami tenderlar</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value">{{ active_tenders }}</div>
+            <div class="stat-label">Faol tenderlar</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="stat-card stat-cyan">
+            <div class="stat-icon"><i class="fas fa-file-contract"></i></div>
+            <div class="stat-value">{{ total_bids }}</div>
+            <div class="stat-label">Jami takliflar</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+        <div class="stat-card stat-yellow">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-value">{{ pending_bids }}</div>
+            <div class="stat-label">Kutilayotgan takliflar</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- So'nggi tenderlar -->
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="fas fa-gavel me-2 text-primary"></i>So'nggi tenderlar</span>
+                <a href="{% url 'tenders:list' %}" class="btn btn-sm btn-primary">
+                    Barchasini ko'rish
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_tenders %}
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Sarlavha</th>
+                                    <th>Turi</th>
+                                    <th>Holati</th>
+                                    <th>Muddat</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tender in recent_tenders %}
+                                <tr>
+                                    <td class="fw-500">{{ tender.title }}</td>
+                                    <td>{{ tender.get_project_type_display }}</td>
+                                    <td>
+                                        <span class="badge-status status-{{ tender.status }}">
+                                            {{ tender.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td style="color:var(--text-muted);">{{ tender.deadline|date:"d.m.Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'tenders:detail' tender.pk %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-gavel"></i></div>
+                        <p>Hali tenderlar yo'q</p>
+                        <a href="{% url 'tenders:create' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i> Tender yaratish
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- So'nggi takliflar -->
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="fas fa-file-contract me-2 text-primary"></i>So'nggi takliflar</span>
+            </div>
+            <div class="card-body">
+                {% if recent_bids %}
+                    {% for bid in recent_bids %}
+                    <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div style="font-size:0.875rem; font-weight:500;">{{ bid.tender.title }}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">
+                                    {{ bid.supplier.get_full_name|default:bid.supplier.username }}
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge-status status-{{ bid.status }}">{{ bid.get_status_display }}</span>
+                                <div style="font-size:0.8rem; font-weight:600; color:var(--primary); margin-top:4px;">
+                                    {{ bid.price|floatformat:0 }} so'm
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-file-contract"></i></div>
+                        <p>Hali takliflar yo'q</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tez amallar -->
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-bolt me-2 text-warning"></i>Tez amallar
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3 col-6">
+                        <a href="{% url 'tenders:create' %}" class="btn btn-primary w-100 py-3 d-flex flex-column align-items-center gap-2">
+                            <i class="fas fa-plus fa-lg"></i>
+                            <span>Yangi tender</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <a href="{% url 'procurement:create' %}" class="btn btn-success w-100 py-3 d-flex flex-column align-items-center gap-2">
+                            <i class="fas fa-shopping-cart fa-lg"></i>
+                            <span>Xarid so'rovi</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <a href="{% url 'suppliers:list' %}" class="btn btn-info w-100 py-3 d-flex flex-column align-items-center gap-2" style="color:white;">
+                            <i class="fas fa-truck fa-lg"></i>
+                            <span>Yetkazib beruvchilar</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-warning w-100 py-3 d-flex flex-column align-items-center gap-2" style="color:white;">
+                            <i class="fas fa-users-cog fa-lg"></i>
+                            <span>Foydalanuvchilar</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

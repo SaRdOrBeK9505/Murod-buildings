@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ proc_request.title }} - Murad Buildings{% endblock %}
+{% block page_title %}Xarid so'rovi{% endblock %}
+
+{% block extra_css %}
+<style>
+.status-icon { width:56px; height:56px; border-radius:50%; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
+.status-icon.approved, .status-icon.completed { background:#dcfce7; color:#16a34a; }
+.status-icon.rejected { background:#fee2e2; color:#dc2626; }
+.status-icon.submitted { background:#fef3c7; color:#d97706; }
+.status-icon.draft { background:#f1f5f9; color:#64748b; }
+</style>
+{% endblock %}
+
+{% block page_actions %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'procurement:list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Orqaga
+        </a>
+        {% if user.role in 'admin,manager,procurement_officer' %}
+            {% if proc_request.status == 'draft' %}
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-paper-plane me-1"></i> Yuborish
+                </a>
+            {% elif proc_request.status == 'submitted' %}
+                <a href="#" class="btn btn-success">
+                    <i class="fas fa-check me-1"></i> Tasdiqlash
+                </a>
+                <a href="#" class="btn btn-danger">
+                    <i class="fas fa-times me-1"></i> Rad etish
+                </a>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-file-alt me-2 text-primary"></i>So'rov ma'lumotlari
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Sarlavha</div>
+                        <div style="font-weight:600; font-size:1rem;">{{ proc_request.title }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Holati</div>
+                        <span class="badge-status status-{{ proc_request.status }}">{{ proc_request.get_status_display }}</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Bo'lim</div>
+                        <span style="background:var(--primary-light); color:var(--primary); padding:3px 10px; border-radius:20px; font-size:0.8rem; font-weight:600;">
+                            {{ proc_request.department }}
+                        </span>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">So'rov yuborgan</div>
+                        <div style="font-weight:500;">{{ proc_request.requested_by.get_full_name|default:proc_request.requested_by.username }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Yaratilgan</div>
+                        <div>{{ proc_request.created_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Yangilangan</div>
+                        <div>{{ proc_request.updated_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border); padding-top:16px;">
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:8px;">Tavsif</div>
+                    <div style="font-size:0.875rem; line-height:1.7;">{{ proc_request.description|linebreaks }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if items %}
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <span><i class="fas fa-list me-2 text-primary"></i>Mahsulotlar ro'yxati</span>
+                <span style="font-size:0.8rem; color:var(--text-muted);">{{ items|length }} ta</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Mahsulot</th>
+                                <th>Miqdori</th>
+                                <th>Birlik</th>
+                                <th>Narx</th>
+                                <th>Jami</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight:500;">{{ item.item_name }}</div>
+                                    {% if item.description %}
+                                        <div style="font-size:0.75rem; color:var(--text-muted);">{{ item.description }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.unit }}</td>
+                                <td>{{ item.estimated_price|floatformat:0 }} so'm</td>
+                                <td style="font-weight:600; color:var(--primary);">{{ item.total_price|floatformat:0 }} so'm</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#f8fafc;">
+                                <td colspan="4" style="text-align:right; font-weight:600; padding:12px 16px;">Jami:</td>
+                                <td style="font-weight:700; color:var(--primary); padding:12px 16px; font-size:1rem;">
+                                    — so'm
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2 text-primary"></i>So'rov holati
+            </div>
+            <div class="card-body text-center" style="padding:24px;">
+                <div class="status-icon {{ proc_request.status }}">
+                    {% if proc_request.status == 'approved' or proc_request.status == 'completed' %}
+                        <i class="fas fa-check"></i>
+                    {% elif proc_request.status == 'rejected' %}
+                        <i class="fas fa-times"></i>
+                    {% elif proc_request.status == 'submitted' %}
+                        <i class="fas fa-clock"></i>
+                    {% else %}
+                        <i class="fas fa-edit"></i>
+                    {% endif %}
+                </div>
+                <div style="font-weight:600; font-size:1rem;">{{ proc_request.get_status_display }}</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+                    {% if proc_request.status == 'draft' %}So'rov hali tayyorlanmoqda
+                    {% elif proc_request.status == 'submitted' %}So'rov ko'rib chiqilmoqda
+                    {% elif proc_request.status == 'approved' %}So'rov tasdiqlangan
+                    {% elif proc_request.status == 'rejected' %}So'rov rad etilgan
+                    {% elif proc_request.status == 'completed' %}So'rov bajarilgan{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-bolt me-2 text-warning"></i>Tez amallar
+            </div>
+            <div class="card-body d-flex flex-column gap-2">
+                <a href="{% url 'procurement:list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-list me-2"></i> Barcha so'rovlar
+                </a>
+                <a href="{% url 'procurement:create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i> Yangi so'rov
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

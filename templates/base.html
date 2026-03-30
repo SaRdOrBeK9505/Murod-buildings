@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Murad Buildings - Tender tizimi{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --secondary: #64748b;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --info: #0891b2;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-active: #2563eb;
+            --sidebar-text: #94a3b8;
+            --sidebar-text-active: #ffffff;
+            --body-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --navbar-height: 64px;
+            --sidebar-width: 260px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--body-bg);
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* ===== NAVBAR ===== */
+        .top-navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--navbar-height);
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            z-index: 1000;
+            gap: 16px;
+        }
+
+        .navbar-brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+            white-space: nowrap;
+            width: var(--sidebar-width);
+        }
+
+        .navbar-brand-logo .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .navbar-spacer { flex: 1; }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-icon-btn {
+            width: 38px; height: 38px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--secondary);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .nav-icon-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: -4px; right: -4px;
+            width: 16px; height: 16px;
+            background: var(--danger);
+            border-radius: 50%;
+            font-size: 10px;
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .user-menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .user-menu-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .user-avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            top: var(--navbar-height);
+            left: 0;
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--navbar-height));
+            background: var(--sidebar-bg);
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 900;
+            padding: 16px 0;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+
+        .sidebar-section-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #475569;
+            padding: 12px 20px 6px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 0;
+            transition: all 0.15s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-link:hover {
+            background: var(--sidebar-hover);
+            color: #e2e8f0;
+        }
+
+        .sidebar-link.active {
+            background: rgba(37, 99, 235, 0.15);
+            color: var(--sidebar-text-active);
+            border-left-color: var(--primary);
+        }
+
+        .sidebar-link .icon {
+            width: 18px;
+            text-align: center;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--navbar-height);
+            min-height: calc(100vh - var(--navbar-height));
+            padding: 24px;
+        }
+
+        .main-wrapper.no-sidebar {
+            margin-left: 0;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .page-breadcrumb {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            font-weight: 600;
+            color: var(--text-main);
+            border-radius: 12px 12px 0 0 !important;
+        }
+
+        .card-body { padding: 20px; }
+
+        /* Stat cards */
+        .stat-card {
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            background: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .stat-card .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-blue .stat-icon { background: #eff6ff; color: var(--primary); }
+        .stat-green .stat-icon { background: #f0fdf4; color: var(--success); }
+        .stat-yellow .stat-icon { background: #fffbeb; color: var(--warning); }
+        .stat-cyan .stat-icon { background: #ecfeff; color: var(--info); }
+        .stat-blue .stat-value { color: var(--primary); }
+        .stat-green .stat-value { color: var(--success); }
+        .stat-yellow .stat-value { color: var(--warning); }
+        .stat-cyan .stat-value { color: var(--info); }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            font-weight: 500;
+            font-size: 0.875rem;
+            border-radius: 8px;
+            padding: 8px 16px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+        .btn-lg { padding: 12px 24px; font-size: 1rem; }
+
+        /* ===== TABLES ===== */
+        .table {
+            font-size: 0.875rem;
+        }
+
+        .table thead th {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border);
+            padding: 12px 16px;
+            background: #f8fafc;
+        }
+
+        .table tbody td {
+            padding: 12px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .table tbody tr:hover { background: #f8fafc; }
+        .table tbody tr:last-child td { border-bottom: none; }
+
+        /* ===== BADGES ===== */
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-published, .status-accepted, .status-approved {
+            background: #dcfce7; color: #15803d;
+        }
+
+        .status-draft, .status-inactive {
+            background: #f1f5f9; color: #475569;
+        }
+
+        .status-closed, .status-rejected {
+            background: #fee2e2; color: #b91c1c;
+        }
+
+        .status-pending {
+            background: #fef3c7; color: #b45309;
+        }
+
+        /* ===== FORMS ===== */
+        .form-control, .form-select {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.875rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        /* ===== ALERTS ===== */
+        .alert {
+            border-radius: 10px;
+            border: none;
+            font-size: 0.875rem;
+            padding: 12px 16px;
+        }
+
+        .alert-success { background: #dcfce7; color: #15803d; }
+        .alert-danger, .alert-error { background: #fee2e2; color: #b91c1c; }
+        .alert-warning { background: #fef3c7; color: #b45309; }
+        .alert-info { background: #e0f2fe; color: #0369a1; }
+
+        /* ===== DROPDOWN ===== */
+        .dropdown-menu {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            padding: 6px;
+            font-size: 0.875rem;
+        }
+
+        .dropdown-item {
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--text-main);
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .dropdown-divider { margin: 4px 0; }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state p { margin-bottom: 16px; }
+
+        /* ===== FOOTER ===== */
+        .main-footer {
+            margin-left: var(--sidebar-width);
+            background: white;
+            border-top: 1px solid var(--border);
+            padding: 16px 24px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .main-footer.no-sidebar { margin-left: 0; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; padding: 16px; }
+            .main-footer { margin-left: 0; }
+            .navbar-brand-logo { width: auto; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<header class="top-navbar">
+    <a class="navbar-brand-logo" href="{% url 'dashboard:home' %}">
+        <div class="logo-icon"><i class="fas fa-building"></i></div>
+        <span>Murad Buildings</span>
+    </a>
+
+    <div class="navbar-spacer"></div>
+
+    <div class="navbar-actions">
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard:notifications' %}" class="nav-icon-btn" title="Bildirishnomalar">
+                <i class="fas fa-bell"></i>
+            </a>
+
+            <div class="dropdown">
+                <a class="user-menu-btn dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="user-avatar">
+                        {{ user.first_name|first|upper|default:user.username|first|upper }}
+                    </div>
+                    <span class="d-none d-sm-inline">{{ user.get_full_name|default:user.username }}</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <div class="px-3 py-2 border-bottom mb-1">
+                            <div class="fw-600" style="font-size:0.875rem;">{{ user.get_full_name|default:user.username }}</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);">{{ user.email }}</div>
+                        </div>
+                    </li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                        <i class="fas fa-user-edit me-2"></i> Profil
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'dashboard:notifications' %}">
+                        <i class="fas fa-bell me-2"></i> Bildirishnomalar
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
+                        <i class="fas fa-sign-out-alt me-2"></i> Chiqish
+                    </a></li>
+                </ul>
+            </div>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-sign-in-alt me-1"></i> Kirish
+            </a>
+        {% endif %}
+    </div>
+</header>
+
+{% if user.is_authenticated %}
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-section-label">Asosiy</div>
+
+    <a href="{% url 'dashboard:home' %}" class="sidebar-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        <span class="icon"><i class="fas fa-th-large"></i></span>
+        Dashboard
+    </a>
+
+    <a href="{% url 'tenders:list' %}" class="sidebar-link {% if request.resolver_match.namespace == 'tenders' %}active{% endif %}">
+        <span class="icon"><i class="fas fa-gavel"></i></span>
+        Tenderlar
+    </a>
+
+    {% if user.role in 'admin,manager,procurement_officer' %}
+        <a href="{% url 'procurement:list' %}" class="sidebar-link {% if request.resolver_match.namespace == 'procurement' %}active{% endif %}">
+            <span class="icon"><i class="fas fa-shopping-cart"></i></span>
+            Xaridlar
+        </a>
+    {% endif %}
+
+    <a href="{% url 'suppliers:list' %}" class="sidebar-link {% if request.resolver_match.namespace == 'suppliers' %}active{% endif %}">
+        <span class="icon"><i class="fas fa-truck"></i></span>
+        Yetkazib beruvchilar
+    </a>
+
+    <div class="sidebar-section-label">Hisob</div>
+
+    <a href="{% url 'accounts:profile' %}" class="sidebar-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <span class="icon"><i class="fas fa-user"></i></span>
+        Profil
+    </a>
+
+    <a href="{% url 'dashboard:notifications' %}" class="sidebar-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+        <span class="icon"><i class="fas fa-bell"></i></span>
+        Bildirishnomalar
+    </a>
+
+    {% if user.role in 'admin,manager' %}
+        <div class="sidebar-section-label">Boshqaruv</div>
+        <a href="{% url 'accounts:admin_dashboard' %}" class="sidebar-link">
+            <span class="icon"><i class="fas fa-users-cog"></i></span>
+            Foydalanuvchilar
+        </a>
+        <a href="/admin/" class="sidebar-link">
+            <span class="icon"><i class="fas fa-cog"></i></span>
+            Admin panel
+        </a>
+    {% endif %}
+
+    <div style="padding: 20px; margin-top: auto;">
+        <a href="{% url 'accounts:logout' %}" class="sidebar-link" style="color:#ef4444; border-radius:8px;">
+            <span class="icon"><i class="fas fa-sign-out-alt"></i></span>
+            Chiqish
+        </a>
+    </div>
+</aside>
+{% endif %}
+
+<!-- MESSAGES -->
+{% if messages %}
+    <div class="{% if user.is_authenticated %}main-wrapper{% else %}main-wrapper no-sidebar{% endif %}" style="padding-bottom:0; padding-top:16px;">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                {% if message.tags == 'success' %}<i class="fas fa-check-circle"></i>
+                {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="fas fa-exclamation-circle"></i>
+                {% elif message.tags == 'warning' %}<i class="fas fa-exclamation-triangle"></i>
+                {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                {{ message }}
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- MAIN CONTENT -->
+<main class="main-wrapper {% if not user.is_authenticated %}no-sidebar{% endif %}">
+    <div class="page-header">
+        <div>
+            <h1>{% block page_title %}Bosh sahifa{% endblock %}</h1>
+        </div>
+        <div>{% block page_actions %}{% endblock %}</div>
+    </div>
+
+    {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="main-footer {% if not user.is_authenticated %}no-sidebar{% endif %}">
+    <span>&copy; 2024 Murad Buildings. Barcha huquqlar himoyalangan.</span>
+    <span>Tender boshqaruv tizimi</span>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

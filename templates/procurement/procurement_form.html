@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Xarid so'rovi yaratish - Murad Buildings{% endblock %}
+{% block page_title %}Yangi xarid so'rovi{% endblock %}
+
+{% block page_actions %}
+    <a href="{% url 'procurement:list' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i> Orqaga
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-shopping-cart me-2 text-primary"></i>Xarid so'rovi ma'lumotlari
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label">So'rov sarlavhasi *</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}<div style="font-size:0.8rem; color:#b91c1c; margin-top:4px;">{{ form.title.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Bo'lim *</label>
+                            {{ form.department }}
+                            {% if form.department.errors %}<div style="font-size:0.8rem; color:#b91c1c; margin-top:4px;">{{ form.department.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Tafsilotli tavsif *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<div style="font-size:0.8rem; color:#b91c1c; margin-top:4px;">{{ form.description.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Mahsulotlar -->
+                    <div style="border-top:1px solid var(--border); padding-top:20px; margin-bottom:20px;">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h6 style="margin:0; font-weight:600;">
+                                <i class="fas fa-list me-2 text-primary"></i>Mahsulotlar ro'yxati
+                            </h6>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addRow()">
+                                <i class="fas fa-plus me-1"></i> Qo'shish
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table mb-0" id="itemsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Mahsulot nomi *</th>
+                                        <th>Tavsif</th>
+                                        <th>Miqdori *</th>
+                                        <th>Birlik *</th>
+                                        <th>Taxminiy narx *</th>
+                                        <th>Jami</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><input type="text" class="form-control" name="item_name_1" required></td>
+                                        <td><input type="text" class="form-control" name="description_1"></td>
+                                        <td><input type="number" step="0.01" class="form-control qty" name="quantity_1" required></td>
+                                        <td>
+                                            <select class="form-select" name="unit_1" required>
+                                                <option value="">—</option>
+                                                <option value="dona">Dona</option>
+                                                <option value="kg">Kg</option>
+                                                <option value="tonna">Tonna</option>
+                                                <option value="m">Metr</option>
+                                                <option value="m2">m²</option>
+                                                <option value="m3">m³</option>
+                                                <option value="litr">Litr</option>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" step="0.01" class="form-control price" name="estimated_price_1" required></td>
+                                        <td style="font-weight:600; color:var(--primary);"><span class="row-total">0</span> so'm</td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRow(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr style="background:#f8fafc;">
+                                        <td colspan="5" style="text-align:right; font-weight:600; padding:12px 16px;">Jami summa:</td>
+                                        <td style="font-weight:700; font-size:1rem; color:var(--primary); padding:12px 16px;">
+                                            <span id="grandTotal">0</span> so'm
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3" style="border-top:1px solid var(--border);">
+                        <a href="{% url 'procurement:list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i> Bekor qilish
+                        </a>
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="save_draft" class="btn btn-outline-primary">
+                                <i class="fas fa-save me-1"></i> Qoralama
+                            </button>
+                            <button type="submit" name="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i> Yuborish
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let rowCount = 1;
+
+function addRow() {
+    rowCount++;
+    const tbody = document.querySelector('#itemsTable tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="text" class="form-control" name="item_name_${rowCount}" required></td>
+        <td><input type="text" class="form-control" name="description_${rowCount}"></td>
+        <td><input type="number" step="0.01" class="form-control qty" name="quantity_${rowCount}" required></td>
+        <td>
+            <select class="form-select" name="unit_${rowCount}" required>
+                <option value="">—</option>
+                <option value="dona">Dona</option>
+                <option value="kg">Kg</option>
+                <option value="tonna">Tonna</option>
+                <option value="m">Metr</option>
+                <option value="m2">m²</option>
+                <option value="m3">m³</option>
+                <option value="litr">Litr</option>
+            </select>
+        </td>
+        <td><input type="number" step="0.01" class="form-control price" name="estimated_price_${rowCount}" required></td>
+        <td style="font-weight:600; color:var(--primary);"><span class="row-total">0</span> so'm</td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></td>
+    `;
+    tbody.appendChild(tr);
+    attachListeners(tr);
+}
+
+function removeRow(btn) {
+    const tbody = document.querySelector('#itemsTable tbody');
+    if (tbody.children.length > 1) {
+        btn.closest('tr').remove();
+        updateGrandTotal();
+    }
+}
+
+function attachListeners(row) {
+    row.querySelectorAll('.qty, .price').forEach(el => {
+        el.addEventListener('input', () => {
+            const qty = parseFloat(row.querySelector('.qty').value) || 0;
+            const price = parseFloat(row.querySelector('.price').value) || 0;
+            row.querySelector('.row-total').textContent = (qty * price).toLocaleString();
+            updateGrandTotal();
+        });
+    });
+}
+
+function updateGrandTotal() {
+    let total = 0;
+    document.querySelectorAll('#itemsTable tbody tr').forEach(row => {
+        const qty = parseFloat(row.querySelector('.qty')?.value) || 0;
+        const price = parseFloat(row.querySelector('.price')?.value) || 0;
+        total += qty * price;
+    });
+    document.getElementById('grandTotal').textContent = total.toLocaleString();
+}
+
+document.querySelectorAll('#itemsTable tbody tr').forEach(attachListeners);
+</script>
+{% endblock %}

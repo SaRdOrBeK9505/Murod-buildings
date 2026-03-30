@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Foydalanuvchilar boshqaruvi - Murad Buildings{% endblock %}
+{% block page_title %}Foydalanuvchilar boshqaruvi{% endblock %}
+
+{% block extra_css %}
+<style>
+.role-badge { padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:600; }
+.role-admin { background:#eff6ff; color:#2563eb; }
+.role-manager { background:#f0fdf4; color:#16a34a; }
+.role-procurement_officer { background:#ecfeff; color:#0891b2; }
+.role-supplier { background:#fdf2f8; color:#9333ea; }
+</style>
+{% endblock %}
+
+{% block page_actions %}
+    <div class="d-flex gap-2">
+        <a href="{% url 'accounts:manage_suppliers' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-truck me-1"></i> Supplierlar
+        </a>
+        <a href="/admin/" class="btn btn-primary">
+            <i class="fas fa-cog me-1"></i> Django Admin
+        </a>
+    </div>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-3 mb-4">
+    <div class="col-xl col-sm-6">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">Jami foydalanuvchilar</div>
+        </div>
+    </div>
+    <div class="col-xl col-sm-6">
+        <div class="stat-card stat-cyan">
+            <div class="stat-icon"><i class="fas fa-user-shield"></i></div>
+            <div class="stat-value">{{ admin_count }}</div>
+            <div class="stat-label">Adminlar</div>
+        </div>
+    </div>
+    <div class="col-xl col-sm-6">
+        <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+            <div class="stat-value">{{ manager_count }}</div>
+            <div class="stat-label">Managerlar</div>
+        </div>
+    </div>
+    <div class="col-xl col-sm-6">
+        <div class="stat-card stat-yellow">
+            <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+            <div class="stat-value">{{ procurement_count }}</div>
+            <div class="stat-label">Xarid bo'limi</div>
+        </div>
+    </div>
+    <div class="col-xl col-sm-6">
+        <div class="stat-card" style="border:1px solid var(--border); background:white;">
+            <div class="stat-icon" style="background:#fdf2f8; color:#9333ea;"><i class="fas fa-truck"></i></div>
+            <div class="stat-value" style="color:#9333ea;">{{ supplier_count }}</div>
+            <div class="stat-label">Yetkazib beruvchilar</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-users-cog me-2 text-primary"></i>Foydalanuvchilar
+    </div>
+    <div class="card-body" style="border-bottom:1px solid var(--border);">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label">Qidiruv</label>
+                <input type="text" class="form-control" name="search"
+                       value="{{ search }}" placeholder="Ism, email, foydalanuvchi nomi...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Rol</label>
+                <select class="form-select" name="role">
+                    <option value="">Barcha rollar</option>
+                    <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+                    <option value="manager" {% if role_filter == 'manager' %}selected{% endif %}>Manager</option>
+                    <option value="procurement_officer" {% if role_filter == 'procurement_officer' %}selected{% endif %}>Xarid bo'limi</option>
+                    <option value="supplier" {% if role_filter == 'supplier' %}selected{% endif %}>Yetkazib beruvchi</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search me-1"></i> Qidirish
+                </button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body p-0">
+        {% if users %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Foydalanuvchi</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th>Sana</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:32px; height:32px; border-radius:50%; background:var(--primary-light);
+                                        color:var(--primary); display:flex; align-items:center; justify-content:center;
+                                        font-size:0.75rem; font-weight:700; flex-shrink:0;">
+                                        {{ u.first_name|first|upper|default:u.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight:500; font-size:0.875rem;">{{ u.get_full_name|default:u.username }}</div>
+                                        {% if u.phone %}
+                                            <div style="font-size:0.75rem; color:var(--text-muted);">{{ u.phone }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="color:var(--text-muted); font-size:0.875rem;">{{ u.email }}</td>
+                            <td>
+                                <span class="role-badge role-{{ u.role }}">{{ u.get_role_display }}</span>
+                            </td>
+                            <td style="color:var(--text-muted); font-size:0.875rem;">{{ u.date_joined|date:"d.m.Y" }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                            <i class="fas fa-user-tag"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><span style="font-size:0.75rem; color:var(--text-muted); padding:4px 12px; display:block;">Rolni o'zgartirish</span></li>
+                                            <li><a class="dropdown-item" href="{% url 'accounts:change_user_role' u.pk %}?role=admin">Admin</a></li>
+                                            <li><a class="dropdown-item" href="{% url 'accounts:change_user_role' u.pk %}?role=manager">Manager</a></li>
+                                            <li><a class="dropdown-item" href="{% url 'accounts:change_user_role' u.pk %}?role=procurement_officer">Xarid bo'limi</a></li>
+                                            <li><a class="dropdown-item" href="{% url 'accounts:change_user_role' u.pk %}?role=supplier">Yetkazib beruvchi</a></li>
+                                        </ul>
+                                    </div>
+                                    {% if u != request.user %}
+                                        <a href="{% url 'accounts:delete_user' u.pk %}"
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Haqiqatan o\'chirmoqchimisiz?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if is_paginated %}
+            <div class="d-flex justify-content-center py-3">
+                <nav>
+                    <ul class="pagination mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                        {% for num in page_obj.paginator.page_range %}
+                            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endfor %}
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-users"></i></div>
+                <p>Foydalanuvchilar topilmadi</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

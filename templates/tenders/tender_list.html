@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Tenderlar - Murad Buildings{% endblock %}
+{% block page_title %}Tenderlar{% endblock %}
+
+{% block page_actions %}
+    {% if user.role in 'admin,manager' %}
+        <a href="{% url 'tenders:create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Tender yaratish
+        </a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Qidiruv</label>
+                <input type="text" class="form-control" name="search"
+                       value="{{ request.GET.search }}" placeholder="Sarlavha, tavsif...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Holati</label>
+                <select class="form-select" name="status">
+                    <option value="">Barchasi</option>
+                    <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Qoralama</option>
+                    <option value="published" {% if request.GET.status == 'published' %}selected{% endif %}>E'lon qilingan</option>
+                    <option value="closed" {% if request.GET.status == 'closed' %}selected{% endif %}>Yopilgan</option>
+                    <option value="awarded" {% if request.GET.status == 'awarded' %}selected{% endif %}>G'olib chiqarilgan</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Loyiha turi</label>
+                <select class="form-select" name="project_type">
+                    <option value="">Barchasi</option>
+                    <option value="building" {% if request.GET.project_type == 'building' %}selected{% endif %}>Bino qurilishi</option>
+                    <option value="renovation" {% if request.GET.project_type == 'renovation' %}selected{% endif %}>Ta'mirlash</option>
+                    <option value="infrastructure" {% if request.GET.project_type == 'infrastructure' %}selected{% endif %}>Infratuzilma</option>
+                    <option value="other" {% if request.GET.project_type == 'other' %}selected{% endif %}>Boshqa</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search me-1"></i> Qidirish
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tenderlar ro'yxati -->
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="fas fa-gavel me-2 text-primary"></i>Tenderlar</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">{{ tenders|length }} ta</span>
+    </div>
+    <div class="card-body p-0">
+        {% if tenders %}
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sarlavha</th>
+                            <th>Turi</th>
+                            <th>Byudjet</th>
+                            <th>Muddat</th>
+                            <th>Manzil</th>
+                            <th>Holati</th>
+                            {% if user.role in 'admin,manager,procurement_officer' %}<th>Takliflar</th>{% endif %}
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tender in tenders %}
+                        <tr>
+                            <td>
+                                <div style="font-weight:500;">{{ tender.title }}</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">{{ tender.created_at|date:"d.m.Y" }}</div>
+                            </td>
+                            <td>{{ tender.get_project_type_display }}</td>
+                            <td style="font-weight:600; color:var(--success);">{{ tender.estimated_budget|floatformat:0 }} so'm</td>
+                            <td style="color:var(--text-muted);">{{ tender.deadline|date:"d.m.Y" }}</td>
+                            <td>{{ tender.location|truncatechars:25 }}</td>
+                            <td>
+                                <span class="badge-status status-{{ tender.status }}">
+                                    {{ tender.get_status_display }}
+                                </span>
+                            </td>
+                            {% if user.role in 'admin,manager,procurement_officer' %}
+                            <td style="text-align:center;">{{ tender.bids.count }}</td>
+                            {% endif %}
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'tenders:detail' tender.pk %}" class="btn btn-sm btn-primary" title="Ko'rish">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if user.role in 'admin,manager' %}
+                                        <a href="{% url 'tenders:update' tender.pk %}" class="btn btn-sm btn-outline-secondary" title="Tahrirlash">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if tender.status == 'draft' %}
+                                            <a href="{% url 'tenders:publish' tender.pk %}" class="btn btn-sm btn-success" title="E'lon qilish">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                        {% elif tender.status == 'published' %}
+                                            <a href="{% url 'tenders:close' tender.pk %}" class="btn btn-sm btn-danger" title="Yopish">
+                                                <i class="fas fa-times"></i>
+                                            </a>
+                                        {% endif %}
+                                    {% endif %}
+                                    {% if user.role == 'supplier' and tender.status == 'published' %}
+                                        <a href="{% url 'tenders:bid_create' tender.pk %}" class="btn btn-sm btn-success" title="Taklif yuborish">
+                                            <i class="fas fa-plus"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if is_paginated %}
+            <div class="d-flex justify-content-center py-3">
+                <nav>
+                    <ul class="pagination mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                        {% for num in page_obj.paginator.page_range %}
+                            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endfor %}
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-gavel"></i></div>
+                <p>Tenderlar topilmadi</p>
+                {% if user.role in 'admin,manager' %}
+                    <a href="{% url 'tenders:create' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i> Birinchi tender yaratish
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
